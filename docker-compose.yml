@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  fb_scraper_eindhoven:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fb_scraper_container_eindhoven
+    command: /usr/local/bin/fetch_from_git.sh
+    environment:
+      - GITHUB_USERNAME=[]
+      - GITHUB_TOKEN=[]
+      - FB_EMAIL=[]
+      - FB_PASSWORD=[]
+      - DISPLAY=:99
+      - WEBDRIVER_PORT=4444
+    ports:
+      - "4444:4444"
+
+  notifier:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: notifier_container
+    command: >
+      sh -c "
+        # First run the git fetch script (which ends with tail -f /dev/null)
+        /usr/local/bin/fetch_from_git.sh &&
+        
+        # Then start our services
+        /usr/local/bin/start_notifier_services.sh
+      "
+    environment:
+      - GITHUB_USERNAME=[]
+      - GITHUB_TOKEN=[]
+      - FB_EMAIL=[]
+      - FB_PASSWORD=[]
+      - DISPLAY=:102
+      - WEBDRIVER_PORT=4444
+    ports:
+      - "4447:4447"
+      - "80:80"
